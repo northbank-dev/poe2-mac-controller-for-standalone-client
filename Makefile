@@ -185,7 +185,7 @@ clean:
 # (standalone/App.swift) guides through setup and launches the standalone client with the library loaded.
 # `make standalone` builds dist/PoE2-Controller-Standalone-<version>.zip.
 SA_APP := build/standalone/PoE2 Controller.app
-SA_VERSION := $(VERSION)-standalone.2
+SA_VERSION := $(VERSION)-standalone.3
 SA_URL ?= https://github.com/northbank-dev/poe2-mac-controller-for-standalone-client
 .PHONY: standalone
 standalone: build/libpoe2controller.dylib build/verify build/AppIcon.icns standalone/App.swift

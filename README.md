@@ -35,12 +35,18 @@ instead and delete this.
 ## Read this first: the risks
 
 - **Unofficial.** Not affiliated with, endorsed by, or supported by Grinding Gear Games.
-- **Against the game's rules.** The Terms of Use forbid modifying the game client, and this tool runs code inside the
-  running game. It changes no game file, gives no gameplay advantage, and only switches on a feature other platforms
-  already have, but that does not make it allowed.
-- **Your account could be banned.** I know of no ban for this tool or the one it is based on, but nobody can promise
-  you it won't happen, and a ban would be within the rules. If you can't accept losing your account, don't use this.
+- **Against the game's rules, in the studio's own words.** Grinding Gear Games' third-party policy
+  (https://www.pathofexile.com/developer/docs#policy) puts programs that interact with the game or its files in a
+  forbidden category, against sections 7b, 7c and 7i of the Terms of Use. This tool runs code inside the running
+  game, so it belongs there. It changes no game file, gives no gameplay advantage, and only switches on a feature
+  other platforms already have, but that does not make it allowed.
+- **Your account can be terminated.** The same policy says that creating or using such programs "will result in
+  immediate account termination". I know of no ban for this tool or the one it is based on, but that is the written
+  rule, and nobody can promise you it won't be applied. If you can't accept losing your account, don't use this.
   I decided the risk was worth it for myself. Make that decision for yourself.
+- **The studio knows about this project.** I told Grinding Gear Games support about it in December 2026. They
+  answered that they cannot give any permission and pointed to the policy above. They did not approve it. If they
+  ask for it to be removed, it will be removed.
 - **No warranty.** It is a small hobby project. It can crash the game or stop working at any time.
 - **Tested on one machine so far:** MacBook Pro M3 Pro, macOS 26.5.1, game 1.0 (build 335043), Xbox Wireless Controller
   over Bluetooth. Other setups should work but are unconfirmed. Reports are welcome.

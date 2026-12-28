@@ -59,7 +59,7 @@ final class Model: ObservableObject {
     @Published var gameCheck: GameCheck = .unknown
     @Published var controllerName: String?
     @Published var pressCount = 0
-    @Published var accepted: Bool { didSet { UserDefaults.standard.set(accepted, forKey: "acceptedRisk") } }
+    @Published var accepted: Bool { didSet { UserDefaults.standard.set(accepted, forKey: "acceptedRisk2") } }
     @Published var launch: LaunchState = .idle
 
     private let fm = FileManager.default
@@ -68,7 +68,7 @@ final class Model: ObservableObject {
     private var pathFile: URL { dataDir.appendingPathComponent("game-path.txt") }
 
     init() {
-        accepted = UserDefaults.standard.bool(forKey: "acceptedRisk")
+        accepted = UserDefaults.standard.bool(forKey: "acceptedRisk2")
         let saved = (try? String(contentsOf: pathFile, encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines)
         let home = fm.homeDirectoryForCurrentUser.path
         let candidates = [saved, "/Applications/Path of Exile 2.app", home + "/Applications/Path of Exile 2.app",
@@ -341,11 +341,13 @@ struct ContentView: View {
 
     @ViewBuilder private var playStep: some View {
         Toggle(isOn: $model.accepted) {
-            Text("I understand this is unofficial, against the game's rules, and could get my account banned.")
+            Text("I understand this is unofficial and against the game's rules. The studio's policy says using tools like this results in account termination.")
                 .font(.system(size: 13)).foregroundColor(Ink.bone).fixedSize(horizontal: false, vertical: true)
         }
         .toggleStyle(.checkbox)
         .disabled(!gameReady)
+        Link("Read the studio's third-party policy", destination: URL(string: "https://www.pathofexile.com/developer/docs#policy")!)
+            .font(.system(size: 12, weight: .medium)).foregroundColor(Ink.ash)
         HStack(spacing: 14) {
             Button(model.launch == .starting ? "Starting…" : "Start game", action: model.start)
                 .buttonStyle(BrassButton())
