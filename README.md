@@ -102,6 +102,18 @@ The tool writes a log to `~/Library/Logs/poe2-mac-controller.log`.
 
 To choose a different game location, delete `~/Library/Application Support/poe2-mac-controller/game-path.txt`.
 
+### Not a controller problem, but you may run into it: loot filter does not load
+
+Seen on one Mac with the game data on an external exFAT drive: a filter synced from FilterBlade showed up in the
+list but never applied, and the game log said `Failed to save online item filter to files`. What worked:
+
+1. On FilterBlade, download the filter as a file instead of syncing it.
+2. Put the `.filter` file into a folder named `ItemFilters` inside the game's data folder
+   (`~/Library/Application Support/Path of Exile 2`). Create the folder if it is missing.
+3. In the game: Options, Game, Item Filter, press refresh and pick the filter.
+
+This has nothing to do with this tool; it happens without it too.
+
 ## What this fork changes
 
 1. `src/gc_input.m` (new): controllers through Apple's GameController framework, with the same interface as upstream's
