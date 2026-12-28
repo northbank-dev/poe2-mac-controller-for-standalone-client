@@ -99,7 +99,7 @@ static int pick_seat(uint64_t handle, const char *model) {
 }
 
 void pads_start(void) {
-    pg_log("controllers: Steam Input");
+    pg_log("controllers: macOS GameController framework (standalone build)");
 }
 
 // ---------- Steam Input ----------
@@ -112,18 +112,12 @@ static void poll_once(void) {
     static bool hinted;
     uint64_t t = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
     if (n != last_n) {
-        if (n < 0 && last_n == -2) pg_log("steam input: waiting for Steam");
-        else if (n >= 0) pg_log("steam input: %d controller%s", n, n == 1 ? "" : "s");
+        if (n < 0 && last_n == -2) pg_log("gamecontroller: waiting");
+        else if (n >= 0) pg_log("gamecontroller: %d controller%s", n, n == 1 ? "" : "s");
         last_n = n;
         since = t;
     }
-    // Steam reports no controller for long: most often Steam Input is off for the game. Said once, in the log.
-    if (!hinted && n <= 0 && since && t - since > 30ull * 1000000000ull) {
-        hinted = true;
-        pg_log(n < 0 ? "steam input: still unavailable after 30 s: is the game started from Steam?"
-                     : "steam input: no controller for 30 s. If one is connected, turn Steam Input on for the game: "
-                       "Steam > Path of Exile 2 > Properties > Controller > Enable Steam Input");
-    }
+    (void)hinted; (void)since;
     char left[PAD_MAX][64], joined[PAD_MAX][64];
     int nleft = 0, njoined = 0;
     const int count = n > 0 ? n : 0;
@@ -154,7 +148,7 @@ static void poll_once(void) {
             s->steam_type = sp[k].steam_type;
             s->icons = si_type_playstation(sp[k].steam_type) ? PAD_TYPE_PLAYSTATION : PAD_TYPE_XBOX;
             strlcpy(s->last_model, model, sizeof s->last_model);
-            snprintf(s->label, sizeof s->label, "%s (Steam Input)", model);
+            snprintf(s->label, sizeof s->label, "%s (GameController)", model);
             if (njoined < PAD_MAX) strlcpy(joined[njoined++], s->label, sizeof joined[0]);
         }
         memcpy(s->state, sp[k].state, sizeof s->state);

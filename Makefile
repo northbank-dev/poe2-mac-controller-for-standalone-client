@@ -7,9 +7,9 @@ ARCH     := -arch arm64 -mmacosx-version-min=13.0
 VERSION  := 0.1.5
 CFLAGS   := -O2 -g -Wall -Wextra -Werror $(ARCH) -I$(GEN) -Isrc -DVERSION='"$(VERSION)"'
 MIGSRC   := $(GEN)/mach_excServer.c $(GEN)/mach_excUser.c
-LIB_SRC  := src/main.m src/pads.m src/steam_input.c src/xdev.c src/bundles.c src/backend.c src/gates.c src/haptics.c src/options.c src/settings.m src/triggers.c src/stats.c src/panel.c src/hwbp.c src/diag.m
+LIB_SRC  := src/main.m src/pads.m src/gc_input.m src/xdev.c src/bundles.c src/backend.c src/gates.c src/haptics.c src/options.c src/settings.m src/triggers.c src/stats.c src/panel.c src/hwbp.c src/diag.m
 LIB_HDR  := src/sigs.h src/resolver.h src/hwbp.h src/pads.h src/backend.h src/gates.h src/haptics.h src/options.h src/triggers.h src/panel.h src/stats.h src/log.h src/bundles.h src/diag.h src/steam_input.h src/settings.h
-FRAMEWORKS := -framework Foundation -framework AppKit -framework CoreGraphics
+FRAMEWORKS := -framework Foundation -framework AppKit -framework CoreGraphics -framework GameController
 
 .PHONY: all app dmg test verify smoke launcher-test installer-test sigs clean install
 all: app
@@ -179,3 +179,32 @@ install: app
 
 clean:
 	rm -rf build
+
+# ---------- Standalone (non-Steam) build ----------
+# The library reads controllers through Apple's GameController framework (src/gc_input.m), and a small starter app
+# (standalone/App.swift) guides through setup and launches the standalone client with the library loaded.
+# `make standalone` builds dist/PoE2-Controller-Standalone-<version>.zip.
+SA_APP := build/standalone/PoE2 Controller.app
+SA_VERSION := $(VERSION)-standalone.2
+SA_URL ?= https://github.com/northbank-dev/poe2-mac-controller-standalone
+.PHONY: standalone
+standalone: build/libpoe2controller.dylib build/verify build/AppIcon.icns standalone/App.swift
+	rm -rf build/standalone dist && mkdir -p "$(SA_APP)/Contents/MacOS" "$(SA_APP)/Contents/Resources" dist
+	swiftc -O -swift-version 5 -parse-as-library -target arm64-apple-macos13.0 -o "$(SA_APP)/Contents/MacOS/PoE2 Controller" standalone/App.swift
+	cp build/libpoe2controller.dylib build/verify build/AppIcon.icns "$(SA_APP)/Contents/Resources/"
+	plutil -create xml1 "$(SA_APP)/Contents/Info.plist"
+	plutil -insert CFBundleExecutable -string "PoE2 Controller" "$(SA_APP)/Contents/Info.plist"
+	plutil -insert CFBundleIdentifier -string "dev.poe2-mac-controller.standalone" "$(SA_APP)/Contents/Info.plist"
+	plutil -insert CFBundleName -string "PoE2 Controller" "$(SA_APP)/Contents/Info.plist"
+	plutil -insert CFBundlePackageType -string "APPL" "$(SA_APP)/Contents/Info.plist"
+	plutil -insert CFBundleShortVersionString -string "$(SA_VERSION)" "$(SA_APP)/Contents/Info.plist"
+	plutil -insert CFBundleVersion -string "$(SA_VERSION)" "$(SA_APP)/Contents/Info.plist"
+	plutil -insert CFBundleIconFile -string "AppIcon" "$(SA_APP)/Contents/Info.plist"
+	plutil -insert LSMinimumSystemVersion -string "13.0" "$(SA_APP)/Contents/Info.plist"
+	plutil -insert NSHighResolutionCapable -bool true "$(SA_APP)/Contents/Info.plist"
+	plutil -insert PCProjectURL -string "$(SA_URL)" "$(SA_APP)/Contents/Info.plist"
+	codesign -f -s - "$(SA_APP)/Contents/Resources/verify" "$(SA_APP)/Contents/Resources/libpoe2controller.dylib"
+	codesign -f -s - "$(SA_APP)"
+	cp LICENSE THIRD_PARTY_NOTICES.md build/standalone/
+	cd build/standalone && ditto -c -k --sequesterRsrc . "../../dist/PoE2-Controller-Standalone-$(SA_VERSION).zip"
+	@ls -la dist

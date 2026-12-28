@@ -202,7 +202,7 @@ static void status(int seconds) {
     pg_log("status %ds: area panels made %llu, leftover selection pointer cleared %llu", seconds,
            (unsigned long long)panel_made(), (unsigned long long)panel_cleared());
     uint64_t n = stat_get(ST_POLL_N);
-    if (n) pg_log("status %ds: controller read per frame (Steam Input + rumble): avg %.1f us, max %.1f us over %llu frames",
+    if (n) pg_log("status %ds: controller read per frame (GameController): avg %.1f us, max %.1f us over %llu frames",
                   seconds, stat_get(ST_POLL_NS) / 1000.0 / n, stat_get(ST_POLL_MAX_NS) / 1000.0, (unsigned long long)n);
 }
 #undef S
@@ -210,9 +210,9 @@ static void status(int seconds) {
 static void __attribute__((constructor)) boot(void) {
     if (!in_game()) return;
     // Loaded twice (for example, the launch option and a library of an older install): the first copy does the work.
-    if (getenv("POE2_CONTROLLER_ACTIVE")) return;
-    setenv("POE2_CONTROLLER_ACTIVE", "1", 1);
-    drop_self_from_env();  // keep this library out of processes the game starts
+    // Standalone client: the launcher process starts the real game process itself, so the library must stay in
+    // DYLD_INSERT_LIBRARIES and load again there (no POE2_CONTROLLER_ACTIVE guard, no drop_self_from_env).
+    (void)drop_self_from_env;
     log_open();
     pg_log("poe2-mac-controller %s loaded", VERSION);
     diag_start();
